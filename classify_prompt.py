@@ -20,7 +20,7 @@ DIRECT_PATTERNS = [
 REASONING_RE = re.compile("|".join(REASONING_PATTERNS), re.IGNORECASE)
 DIRECT_RE = re.compile("|".join(DIRECT_PATTERNS), re.IGNORECASE)
 
-def route_prompt(prompt: str) -> str:
+def route_prompt(prompt: str) -> bool:
     """
     Determines if a prompt should be routed to a reasoning model or a direct retrieval model.
     
@@ -28,10 +28,10 @@ def route_prompt(prompt: str) -> str:
         prompt (str): The input text to evaluate.
         
     Returns:
-        str: 'REASONING' or 'DIRECT'
+        bool: `True` if the prompt requires reasoning.
     """
     if not prompt:
-        return "DIRECT"
+        return False
 
     # Clean the input
     clean_prompt = prompt.strip().lower()
@@ -39,16 +39,16 @@ def route_prompt(prompt: str) -> str:
     # 1. Check for Reasoning indicators first.
     # If it contains any complexity, we MUST use reasoning to avoid errors.
     if REASONING_RE.search(clean_prompt):
-        return "REASONING"
+        return True
 
     # 2. Check for Direct lookup indicators.
     if DIRECT_RE.search(clean_prompt):
-        return "DIRECT"
+        return False
 
     # 3. Fallback: Default to REASONING.
     # In LLM orchestration, it is safer to use more compute (REASONING) 
     # than to fail a complex prompt by using a simpler model (DIRECT).
-    return "REASONING"
+    return True
 
 
 

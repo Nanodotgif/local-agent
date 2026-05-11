@@ -1,1 +1,7 @@
 venv
+vault
+.obsidian
+__pycache__
+out
+memory_db
+test*
